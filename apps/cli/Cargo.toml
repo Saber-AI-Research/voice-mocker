@@ -1,0 +1,35 @@
+[package]
+name = "voice-mocker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+voice-core.workspace = true
+voice-audio.workspace = true
+voice-engine.workspace = true
+clap = { version = "4.5", features = ["derive"] }
+rpassword = "7"
+serde_json.workspace = true
+zeroize.workspace = true
+
+voice-pack = { path = "../../crates/voice-pack" }
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+voice-backend-mlx = { path = "../../crates/voice-backend-mlx" }
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+voice-backend-cuda = { path = "../../crates/voice-backend-cuda" }
+sha2.workspace = true
+windows-sys = { version = "0.61", features = ["Win32_System_LibraryLoader", "Win32_System_SystemInformation"] }
+
+# Only the isolated bundle build passes this cfg to the CLI binary.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(vm_mlx_bundle)', 'cfg(vm_cuda_bundle)'] }
+
+[features]
+devices = ["voice-audio/devices"]
+
+[dev-dependencies]
+tempfile.workspace = true

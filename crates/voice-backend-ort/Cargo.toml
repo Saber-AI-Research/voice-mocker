@@ -1,0 +1,21 @@
+[package]
+name = "voice-backend-ort"
+version = "0.2.0-dev"
+edition = "2024"
+publish = false
+
+[features]
+parity = []
+
+[dependencies]
+anyhow.workspace = true
+voice-core.workspace = true
+voice-dsp.workspace = true
+voice-audio.workspace = true
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-23"] }
+sha2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zeroize.workspace = true
+voice-infer.workspace = true
+voice-pack = { path = "../voice-pack" }

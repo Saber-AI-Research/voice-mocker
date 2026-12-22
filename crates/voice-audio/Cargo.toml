@@ -1,0 +1,19 @@
+[package]
+name = "voice-audio"
+version = "0.2.0-dev"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+nnnoiseless = { version = "=0.5.2", default-features = false }
+serde.workspace = true
+rtrb = "0.3"
+rubato = { version = "0.16", default-features = false }
+cpal = {version = "0.16", optional = true}
+voice-core.workspace = true
+voice-dsp.workspace = true
+zeroize.workspace = true
+
+[features]
+devices = ["dep:cpal"]

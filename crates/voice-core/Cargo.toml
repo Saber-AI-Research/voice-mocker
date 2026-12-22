@@ -1,0 +1,15 @@
+[package]
+name = "voice-core"
+version = "0.2.0-dev"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+argon2 = { version = "0.5", features = ["zeroize"] }
+chacha20poly1305 = "0.10"
+hound = "3.5"
+tempfile.workspace = true
+zeroize.workspace = true
+serde.workspace = true
+postcard = { version = "1", features = ["use-std"] }

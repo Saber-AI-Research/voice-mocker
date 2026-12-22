@@ -1,0 +1,24 @@
+[package]
+name = "voice-backend-mlx"
+version = "0.2.0-dev"
+edition = "2024"
+publish = false
+
+[features]
+parity = []
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+anyhow.workspace = true
+voice-dsp.workspace = true
+voice-infer.workspace = true
+zeroize.workspace = true
+voice-pack = { path = "../voice-pack" }
+half = "2"
+objc2 = "=0.6.5"
+mlx-rs = { version = "=0.34.0", default-features = false, features = ["accelerate", "metal-jit"] }
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dev-dependencies]
+serde_json.workspace = true
+sha2.workspace = true
+voice-engine.workspace = true
+voice-core.workspace = true

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleName</key><string>Voice Mocker</string>
+    <key>CFBundleDisplayName</key><string>Voice Mocker</string>
+    <key>CFBundleExecutable</key><string>voice-mocker-desktop</string>
+    <key>CFBundleIdentifier</key><string>local.voice-mocker.desktop</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleIconFile</key><string>VoiceMocker.icns</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>用于测试麦克风和实时变声。仅在你点击「测试麦克风」或「开始变声」后采集声音，在本机处理，不录音、不上传。</string>
+</dict>
+</plist>

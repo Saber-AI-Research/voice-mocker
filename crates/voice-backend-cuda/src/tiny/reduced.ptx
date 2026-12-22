@@ -1,0 +1,37 @@
+// Reduced-step Seed-VC Euler update. The original pinned sm_89 image divides
+// by ten. Keep its 10-step path unchanged and use this embedded kernel for
+// other grids. Input is final_mlp.2 [2,493,80], z is [80,63].
+.version 7.0
+.target sm_80
+.address_size 64
+.visible .entry reduced_euler(.param .u64 z, .param .u64 v, .param .f32 dt) {
+    .reg .pred done;
+    .reg .b32 i, t, c, j, block;
+    .reg .b64 zptr, vptr, offset;
+    .reg .f32 cond, uncond, state, delta, step;
+    mov.u32 block, %ctaid.x;
+    mov.u32 i, %tid.x;
+    mad.lo.u32 i, block, 256, i;
+    setp.ge.u32 done, i, 5040;
+    @done ret;
+    div.u32 c, i, 63;
+    rem.u32 t, i, 63;
+    add.u32 t, t, 430;
+    mad.lo.u32 j, t, 80, c;
+    ld.param.u64 vptr, [v];
+    mul.wide.u32 offset, j, 4;
+    add.u64 vptr, vptr, offset;
+    ld.global.f32 cond, [vptr];
+    ld.global.f32 uncond, [vptr+157760]; // 493 * 80 * sizeof(float)
+    ld.param.u64 zptr, [z];
+    mul.wide.u32 offset, i, 4;
+    add.u64 zptr, zptr, offset;
+    ld.global.f32 state, [zptr];
+    ld.param.f32 step, [dt];
+    mul.rn.f32 cond, cond, 0f3fd9999a;
+    mul.rn.f32 uncond, uncond, 0f3f333333;
+    sub.rn.f32 delta, cond, uncond;
+    fma.rn.f32 state, step, delta, state;
+    st.global.f32 [zptr], state;
+    ret;
+}

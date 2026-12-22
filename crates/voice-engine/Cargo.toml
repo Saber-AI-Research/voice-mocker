@@ -1,0 +1,18 @@
+[package]
+name = "voice-engine"
+version = "0.2.0-dev"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+voice-core.workspace = true
+voice-infer.workspace = true
+voice-dsp.workspace = true
+voice-backend-ort = { path = "../voice-backend-ort" }
+zeroize.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+voice-pack = { path = "../voice-pack" }
+voice-backend-cuda = { path = "../voice-backend-cuda" }

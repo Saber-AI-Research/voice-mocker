@@ -1,0 +1,39 @@
+[package]
+name = "voice-mocker-desktop"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+voice-core.workspace = true
+voice-audio = { workspace = true, features = ["devices"] }
+voice-engine.workspace = true
+voice-pack = { path = "../../crates/voice-pack" }
+# GPUI embeds the Windows asInvoker / PerMonitorV2 manifest as resource 1.
+# A second /MANIFEST:EMBED from this package would cause MSVC CVT1100.
+gpui-kit = "=0.13.0"
+zeroize.workspace = true
+clap = { version = "4.5", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.5"
+block2 = "=0.6.2"
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+voice-backend-mlx = { path = "../../crates/voice-backend-mlx" }
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+voice-backend-cuda = { path = "../../crates/voice-backend-cuda" }
+sha2.workspace = true
+windows-sys = { version = "0.61", features = ["Win32_System_LibraryLoader", "Win32_System_SystemInformation"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(vm_mlx_bundle)', 'cfg(vm_cuda_bundle)'] }
+
+[dev-dependencies]
+voice-dsp.workspace = true
+gpui-kit = { version = "=0.13.0", features = ["test-support"] }
