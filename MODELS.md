@@ -1,6 +1,8 @@
 # 模型、导出与本地运行
 
-本预览不含转换权重。仅在你认可相应条款并有使用权时自行取得。表中为上游模型卡标注，训练数据、使用者声音、衍生图和组合包的权利必须分别判断。没有经验证可直接下载的完整转换包。
+从 preview.2 起，桌面 `full` 整合包已内置转换所需的 `mixed.vmpack`、`prepare.onnx`、`manifest.json` 和 ORT 1.23.2。macOS 还含 MLX 着色器，Windows 还含 `tiny.cubin` 和 cuBLASLt。保留整份应用目录，正常双击即可。验证完整性时，在解压目录运行 `"./Voice Mocker.app/Contents/MacOS/voice-mocker-desktop" verify-bundle` 或 `./voice-mocker-desktop.exe verify-bundle`，不打开设备。通过校验表示资源匹配，不保证硬件实时性能。
+
+[模型来源、修改及许可](notices/Voice-Mocker-Tiny.md) · [模型资源与对应源文件](https://github.com/Saber-AI-Research/voice-mocker/releases/tag/models-tiny-1)。下文供自行导出、开发和 Linux 离线对照使用。仅在你认可相应条款并有使用权时自行取得。表中为上游模型卡标注，训练数据、使用者声音、衍生图和组合包的权利必须分别判断。
 
 | 输入 | 作用 | 模型卡 |
 | --- | --- | --- |
@@ -45,4 +47,4 @@ GRAPHS 指向模型图目录，PACK 和 ORT 指向文件，均使用绝对路径
 .\voice-mocker-desktop.exe --device cuda --model $GRAPHS --sha256 $MANIFEST_SHA --pack $PACK --pack-sha256 $PACK_SHA --ort $ORT
 ```
 
-Windows 还要求图目录内有 `tiny.cubin` 和 `cublasLt64_12.dll`，并严格检查它们与 ORT 的大小和 SHA-256。对照 `apps/desktop/src/runtime.rs` 的 `verify_win_cuda_runtime` 和 `BUNDLE_*` 常量。参考来源为 CUDA 12.9 的 nvcc V12.9.86（`nvcc -arch=sm_89 -cubin kernels/cuda/tiny.cu -o tiny.cubin`）、NVIDIA cuBLAS 12.9.1.4 和 ORT 1.23.2 的 Windows x64 wheel。工具链差异可能导致输出不匹配，请保留校验，未匹配时不能运行 CUDA。没有附带 Runtime 或代替用户接受供应商协议。
+Windows 还要求图目录内有 `tiny.cubin` 和 `cublasLt64_12.dll`，并严格检查它们与 ORT 的大小和 SHA-256。对照 `apps/desktop/src/runtime.rs` 的 `verify_win_cuda_runtime` 和 `BUNDLE_*` 常量。参考来源为 CUDA 12.9 的 nvcc V12.9.86（`nvcc -arch=sm_89 -cubin kernels/cuda/tiny.cu -o tiny.cubin`）、NVIDIA cuBLAS 12.9.1.4 和 ORT 1.23.2 的 Windows x64 wheel。工具链差异可能导致输出不匹配，请保留校验，未匹配时不能运行 CUDA。自行构建须核对供应方协议及再分发条件。

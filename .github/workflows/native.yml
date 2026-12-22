@@ -54,6 +54,7 @@ jobs:
         with:
           name: package-${{ matrix.os }}
           path: out/*.zip
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
   release:
@@ -76,10 +77,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("apps/desktop/Cargo.toml","rb"))["package"]["version"])')
-          test "$GITHUB_REF_NAME" = "v$version-preview.1"
+          test "$GITHUB_REF_NAME" = "v$version-preview.2"
           cd out
           test "$(printf '%s\n' *.zip | wc -l)" -eq 3
-          for os in macos-arm64 windows-x64 linux-x64-cli; do unzip -tq "Voice-Mocker-$version-preview.1-$os.zip"; done
+          for os in full-macos-arm64 full-windows-x64 linux-x64-cli; do unzip -tq "Voice-Mocker-${GITHUB_REF_NAME#v}-$os.zip"; done
           sha256sum *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft --prerelease --title "Voice Mocker $GITHUB_REF_NAME" --notes-file ../CHANGELOG.md *.zip SHA256SUMS

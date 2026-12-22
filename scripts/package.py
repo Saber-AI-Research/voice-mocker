@@ -1,5 +1,5 @@
-"""Build only the native preview executable and its reviewed companion files."""
-import hashlib
+"""Build the desktop model bundles or the separate Linux CLI."""
+from bundle import sha, stage
 import json
 import os
 from pathlib import Path
@@ -66,7 +66,9 @@ def build():
               ('linux', 'x86_64'): 'linux-x64-cli'}[sys.platform, platform.machine().lower()]
     package = 'voice-mocker-desktop' if mac or windows else 'voice-mocker'
     version = tomllib.loads(Path('apps/desktop/Cargo.toml').read_text())['package']['version']
-    name = f'Voice-Mocker-{version}-preview.1-{system}'
+    desktop = mac or windows
+    edition = 'full-' if desktop else ''
+    name = f'Voice-Mocker-{version}-preview.2-{edition}{system}'
     exe = package + ('.exe' if windows else '')
     os.environ.setdefault('CARGO_PROFILE_RELEASE_STRIP', 'symbols')
     os.environ.setdefault('CARGO_PROFILE_RELEASE_OPT_LEVEL', '2')
@@ -97,13 +99,15 @@ def build():
             relative = Path('Voice Mocker.app/Contents/MacOS') / exe
             (root / relative).parent.mkdir()
         shutil.copy2(binary, root / relative)
+        if desktop:
+            stage(root, mac)
         if mac:
             run('plutil', '-lint', app / 'Contents/Info.plist')
             run('codesign', '--force', '--sign', '-', '--timestamp=none', '--entitlements',
                 assets / 'audio.entitlements', app)
         archive = out / (name + '.zip')
         files = sorted(p for p in root.rglob('*') if p.is_file())
-        with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+        with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as z:
             for f in files:
                 z.write(f, f.relative_to(tmp))
         unpack = Path(tmp) / 'verify'
@@ -113,14 +117,19 @@ def build():
         else:
             run('unzip', '-qq', archive, '-d', unpack)
         for f in files:
-            if f.read_bytes() != (unpack / f.relative_to(tmp)).read_bytes():
+            if sha(f) != sha(unpack / f.relative_to(tmp)):
                 raise ValueError(f.name)
         if mac:
             run('codesign', '--verify', '--strict', unpack / name / app.name)
         actual = output(unpack / name / relative, '--version').strip()
         if actual != f'{package} {version}':
             raise ValueError(actual)
-        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if desktop:
+            report = json.loads(output(unpack / name / relative, 'verify-bundle'))
+            if report.get('verified') is not True:
+                raise ValueError('Extracted model verification failed')
+            print('Verified extracted model', report['pack_sha256'])
+        digest = sha(archive)
         archive.with_suffix('.zip.sha256').write_bytes(f'{digest}  {archive.name}\n'.encode())
         print(actual, archive.name, digest)
 
