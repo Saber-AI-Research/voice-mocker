@@ -15,3 +15,15 @@ voice-core = { path = "crates/voice-core" }
 voice-dsp = { path = "crates/voice-dsp" }
 voice-engine = { path = "crates/voice-engine" }
 voice-audio = { path = "crates/voice-audio" }
+
+# Synthetic live tests include the cost of DSP and audio routing in a 120 ms period.
+[profile.test.package.voice-dsp]
+opt-level = 2
+[profile.test.package.voice-engine]
+opt-level = 2
+[profile.test.package.voice-infer]
+opt-level = 2
+[profile.test.package.voice-audio]
+opt-level = 2
+[profile.test.package.voice-mocker-desktop]
+opt-level = 2

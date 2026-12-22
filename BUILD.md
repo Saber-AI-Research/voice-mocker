@@ -7,7 +7,7 @@
 - Ubuntu 24.04 x64 安装 build-essential、pkg-config、libssl-dev、libasound2-dev、libxkbcommon-x11-dev、libwayland-dev、libfontconfig1-dev、libvulkan-dev、libegl-dev、libxcb1-dev。Linux 只打包 CLI，桌面代码参加测试。
 
 ```sh
-cargo test --locked --workspace
+cargo test --locked --workspace -- --test-threads=1
 python3 scripts/package.py
 ```
 

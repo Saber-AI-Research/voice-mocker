@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           if [[ $RUNNER_OS == macOS ]]; then source scripts/mlx.sh; fi
-          cargo test --locked --workspace
+          cargo test --locked --workspace -- --test-threads=1
       - name: Build and check extracted package
         shell: bash
         run: |
