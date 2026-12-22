@@ -111,7 +111,17 @@ impl Decoder for SyntheticDecoder {
                 6 => 88,
                 _ => 52,
             };
-            std::thread::sleep(Duration::from_millis(ms));
+            let latency = Duration::from_millis(ms);
+            // On macOS CI a 52 ms sleep can return after the 120 ms block deadline.
+            // Model the decoder's work against the monotonic clock in this test only.
+            if cfg!(target_os = "macos") {
+                let started = std::time::Instant::now();
+                while started.elapsed() < latency {
+                    std::hint::spin_loop();
+                }
+            } else {
+                std::thread::sleep(latency);
+            }
         }
         // Distinct negative wet signature (-0.375) so tests prove zero positive dry-input leak.
         out.fill(-0.375);

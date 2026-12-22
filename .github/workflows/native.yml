@@ -44,15 +44,7 @@ jobs:
         shell: bash
         run: |
           if [[ $RUNNER_OS == macOS ]]; then source scripts/mlx.sh; fi
-          if [[ $RUNNER_OS == macOS ]]; then
-            # Run the wall-clock simulation in a fresh process before GPUI initializes AppKit.
-            timing=tests::synthetic_continuous_stream_proves_no_dry_leak_and_handles_backlog_and_overflow
-            cargo test --locked -p voice-mocker-desktop --bin voice-mocker-desktop "$timing" -- --exact | tee "$RUNNER_TEMP/timing.log"
-            grep -F 'test result: ok. 1 passed' "$RUNNER_TEMP/timing.log"
-            cargo test --locked --workspace -- --test-threads=1 --skip "$timing"
-          else
-            cargo test --locked --workspace -- --test-threads=1
-          fi
+          cargo test --locked --workspace -- --test-threads=1
       - name: Build and check extracted package
         shell: bash
         run: |
